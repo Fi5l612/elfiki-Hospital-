@@ -30,6 +30,28 @@ from translations import DB_VALUES_AR, JS_KEYS, TRANSLATIONS
 # -----------------------------------------------------
 # SETTINGS — override via environment variables (see .env.example)
 # -----------------------------------------------------
+def load_env_file():
+    """
+    Read KEY=VALUE lines from a .env file next to app.py, if there is one.
+    Settings already exported in the terminal win over the file.
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                value = value.strip().strip('"').strip("'")
+                if value:
+                    os.environ.setdefault(key.strip(), value)
+    except FileNotFoundError:
+        pass
+
+
+load_env_file()
+
 DB_HOST = os.environ.get("DB_HOST", "localhost")
 DB_PORT = int(os.environ.get("DB_PORT", "3306"))
 DB_USER = os.environ.get("DB_USER", "hospital")          # dedicated MySQL user created in sql/website_addon.sql
@@ -192,7 +214,7 @@ def get_hospital():
         fetch=True,
     )
     if not rows:
-        return {"hospital_name": BRAND_NAME, "phone": "+966 11 000 0000", "email": BRAND_EMAIL, "address": "Riyadh, Saudi Arabia"}
+        return {"hospital_name": BRAND_NAME, "phone": "+966 11 000 0000", "email": BRAND_EMAIL, "address": "Shaqra, Saudi Arabia"}
     info = dict(rows[0])
     # Replace legacy placeholder naming seamlessly without requiring a destructive DB migration
     if not info.get("hospital_name") or info["hospital_name"] == "projHospital":
@@ -403,7 +425,7 @@ def template_helpers():
     try:
         hospital = get_hospital()
     except mysql.connector.Error:
-        hospital = {"hospital_name": BRAND_NAME, "phone": "+966 11 000 0000", "email": BRAND_EMAIL, "address": "Riyadh, Saudi Arabia"}
+        hospital = {"hospital_name": BRAND_NAME, "phone": "+966 11 000 0000", "email": BRAND_EMAIL, "address": "Shaqra, Saudi Arabia"}
     return {
         "hospital": hospital,
         "t": t,
@@ -426,6 +448,38 @@ def database_down(err):
 # ROUTES (one function per page)
 # =====================================================
 
+# ---------- Patient photo galleries (free-licence photos, see static/img/gallery/credits.json) ----------
+GALLERY_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "img", "gallery")
+
+
+def load_gallery():
+    """{department name: [photo, ...]} from credits.json; empty if the file is missing."""
+    try:
+        with open(os.path.join(GALLERY_DIR, "credits.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
+GALLERY = load_gallery()
+LICENSE_NAMES = {"cc0": "CC0", "pdm": "Public domain", "by": "CC BY", "by-sa": "CC BY-SA"}
+
+
+def license_label(photo):
+    name = LICENSE_NAMES.get(photo["license"], photo["license"].upper())
+    version = photo.get("license_version") or ""
+    return f"{name} {version}".strip() if photo["license"] in ("by", "by-sa") else name
+
+
+app.jinja_env.globals["license_label"] = license_label
+
+
+@app.route("/credits")
+def credits():
+    """Every gallery photo with its title, photographer, licence and source (required by CC BY / BY-SA)."""
+    return render_template("credits.html", gallery=GALLERY)
+
+
 # ---------- Home page ----------
 @app.route("/")
 def index():
@@ -446,7 +500,7 @@ def index():
                 "specialty": doc["specialty"],
                 "doctors": [doc],
             })
-    return render_template("index.html", clinics=clinics, doctors=doctors)
+    return render_template("index.html", clinics=clinics, doctors=doctors, gallery=GALLERY)
 
 
 # ---------- Language switch ----------

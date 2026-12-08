@@ -25,7 +25,7 @@ UPDATE hospital
 SET name    = 'Elfiki-hospital',
     phone   = '+966 11 000 0000',
     email   = 'info@elfiki-hospital.sa',
-    address = 'Riyadh, Saudi Arabia'
+    address = 'Shaqra, Saudi Arabia'
 WHERE hospital_id = 1;
 
 -- -----------------------------------------------------

@@ -17,10 +17,10 @@ TRANSLATIONS = {
         "phone_label": "Phone",
         "email_label": "Email",
         "emergency_247": "24/7 Emergency",
-        "caption_consult": "Outpatient consultation clinics, Riyadh",
+        "caption_consult": "Outpatient consultation clinics, Shaqra",
         "caption_ward": "Private inpatient recovery suites",
-        "brand_tagline": "Medical Center, Riyadh",
-        "footer_rights": "Elfiki-hospital Medical Center, Riyadh",
+        "brand_tagline": "Medical Center, Shaqra",
+        "footer_rights": "Elfiki-hospital Medical Center, Shaqra",
         "visit_pass_title": "Visiting schedule",
         "visit_morning": "Morning window",
         "visit_evening": "Evening window",
@@ -30,7 +30,7 @@ TRANSLATIONS = {
 
         # ---- Home page ----
         "welcome": "Welcome to",
-        "hero_headline": "Trusted medical care in Riyadh",
+        "hero_headline": "Trusted medical care in Shaqra",
         "hero_sub": "Book an outpatient clinic with a board-certified specialist or coordinate a visit for an admitted patient in under a minute.",
         "hero_cta": "Book an appointment",
         "home_sub": "What would you like to do today?",
@@ -310,6 +310,19 @@ TRANSLATIONS = {
         "discharged_ok": "{name} was discharged and can go home.",
         "ev_ADMIT": "Admitted",
         "ev_DISCHARGE": "Discharged",
+
+        # ---- Patient photo galleries ----
+        "gallery_heading": "{specialty} care in pictures",
+        "gallery_alt": "{specialty} photo {n}",
+        "photo_credits": "Photo credits",
+        "credits_title": "Photo credits",
+        "credits_intro": "The photos on the home page are free-licence pictures (public domain, CC0, CC BY or CC BY-SA). Thank you to every photographer.",
+        "col_photo": "Photo",
+        "col_title": "Title",
+        "col_author": "Photographer",
+        "col_license": "Licence",
+        "col_source": "Source",
+        "view_source": "View original",
     },
 
     "ar": {
@@ -324,10 +337,10 @@ TRANSLATIONS = {
         "phone_label": "الهاتف",
         "email_label": "البريد الإلكتروني",
         "emergency_247": "الطوارئ 24/7",
-        "caption_consult": "العيادات الخارجية التخصصية، الرياض",
+        "caption_consult": "العيادات الخارجية التخصصية، شقراء",
         "caption_ward": "أجنحة التنويم والعناية الفندقية",
-        "brand_tagline": "المركز الطبي، الرياض",
-        "footer_rights": "مستشفى الفكي الطبي، الرياض",
+        "brand_tagline": "المركز الطبي، شقراء",
+        "footer_rights": "مستشفى الفكي الطبي، شقراء",
         "visit_pass_title": "أوقات الزيارة",
         "visit_morning": "الفترة الصباحية",
         "visit_evening": "الفترة المسائية",
@@ -337,7 +350,7 @@ TRANSLATIONS = {
 
         # ---- Home page ----
         "welcome": "مرحباً بكم في",
-        "hero_headline": "رعاية طبية موثوقة في الرياض",
+        "hero_headline": "رعاية طبية موثوقة في شقراء",
         "hero_sub": "احجز موعدك في العيادات التخصصية مع نخبة الأطباء أو نسّق زيارة لمريض منوّم في أقل من دقيقة.",
         "hero_cta": "احجز موعداً الآن",
         "home_sub": "ماذا تريد أن تفعل اليوم؟",
@@ -617,6 +630,19 @@ TRANSLATIONS = {
         "discharged_ok": "تم إخراج {name} ويمكنه العودة إلى المنزل.",
         "ev_ADMIT": "تنويم",
         "ev_DISCHARGE": "خروج",
+
+        # ---- Patient photo galleries ----
+        "gallery_heading": "{specialty} بالصور",
+        "gallery_alt": "صورة {specialty} رقم {n}",
+        "photo_credits": "حقوق الصور",
+        "credits_title": "حقوق الصور",
+        "credits_intro": "الصور في الصفحة الرئيسية صور حرة الاستخدام (ملكية عامة أو CC0 أو CC BY أو CC BY-SA). شكراً لكل المصورين.",
+        "col_photo": "الصورة",
+        "col_title": "العنوان",
+        "col_author": "المصور",
+        "col_license": "الترخيص",
+        "col_source": "المصدر",
+        "view_source": "عرض الأصل",
     },
 }
 
@@ -634,7 +660,7 @@ JS_KEYS = [
 DB_VALUES_AR = {
     # Hospital & Locations
     "Elfiki-hospital": "مستشفى الفكي",
-    "Riyadh, Saudi Arabia": "الرياض، المملكة العربية السعودية",
+    "Shaqra, Saudi Arabia": "شقراء، المملكة العربية السعودية",
     # Departments
     "Administration": "الإدارة",
     "Emergency": "الطوارئ",
