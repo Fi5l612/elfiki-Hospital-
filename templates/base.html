@@ -1,0 +1,225 @@
+{#
+  base.html — Shared two-tier Saudi clinical layout for Elfiki-hospital / مستشفى الفكي.
+  Preserves bilingual RTL/LTR, dark/light theme, AI reader, CSRF token, and accessibility prefs.
+#}
+{% macro hospital_emblem(cls="brand-asclepius", on_dark=False) -%}
+<span class="asclepius-wrap {{ cls }}" aria-hidden="true">
+    {% if on_dark %}
+    <img src="{{ url_for('static', filename='img/logo-asclepius-dark.svg') }}" alt="" width="24" height="52">
+    {% else %}
+    <img class="logo-for-light" src="{{ url_for('static', filename='img/logo-asclepius.svg') }}" alt="" width="24" height="52">
+    <img class="logo-for-dark" src="{{ url_for('static', filename='img/logo-asclepius-dark.svg') }}" alt="" width="24" height="52">
+    {% endif %}
+</span>
+{%- endmacro %}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link id="siteFavicon" rel="icon" type="image/svg+xml"
+          href="{{ url_for('static', filename='img/favicon.svg') }}"
+          data-light-href="{{ url_for('static', filename='img/favicon.svg') }}"
+          data-dark-href="{{ url_for('static', filename='img/favicon-dark.svg') }}">
+    <title>{% block title %}{{ t('home') }}{% endblock %} | {{ tr(hospital.hospital_name) }}</title>
+
+    <!-- Prevent theme and display-preference FOUC before styles paint -->
+    <script>
+        (function () {
+            var p = {};
+            try { p = JSON.parse(localStorage.getItem("prefs")) || {}; } catch (e) {}
+            var html = document.documentElement;
+            var theme = p.theme === "dark" ? "dark" : "light";
+            html.dataset.theme = theme;
+            var meta = document.querySelector('meta[name="color-scheme"]');
+            if (meta) meta.content = theme;
+            var fav = document.getElementById("siteFavicon");
+            if (fav) fav.href = theme === "dark" ? fav.dataset.darkHref : fav.dataset.lightHref;
+            if (p.textSize) html.style.fontSize = p.textSize + "%";
+            if (p.guiSize && p.guiSize !== 100) html.style.zoom = p.guiSize / 100;
+            if (p.brightness && p.brightness < 100) html.style.filter = "brightness(" + p.brightness + "%)";
+        })();
+    </script>
+
+    <!-- Two font families total: Plus Jakarta Sans (Latin) + IBM Plex Sans Arabic (Arabic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='7') }}">
+    <script>window.I18N = {{ js_strings|tojson }};</script>
+    <script src="{{ url_for('static', filename='app.js', v='7') }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main-content">{{ t('skip_to_content') }}</a>
+
+    <!-- Tier 1: Clinical Utility Ribbon -->
+    <div class="utility-bar topbar">
+        <div class="utility-inner">
+            <div class="utility-info">
+                {% if hospital.phone %}
+                <a href="tel:{{ hospital.phone|replace(' ', '') }}" class="emergency-link">
+                    <span class="emergency-dot" aria-hidden="true"></span>
+                    <span class="emergency-label">{{ t('emergency_247') }}</span>
+                    <bdi dir="ltr" class="num bidi-ltr">{{ hospital.phone }}</bdi>
+                </a>
+                {% endif %}
+                {% if hospital.address %}
+                <span class="utility-sep" aria-hidden="true"></span>
+                <span class="utility-location">{{ tr(hospital.address) }}</span>
+                {% endif %}
+            </div>
+
+            <div class="topbar-controls">
+                <button type="button" id="themeToggle" class="icon-btn"
+                        aria-label="{{ t('theme_toggle') }}" title="{{ t('theme_toggle') }}">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+                    </svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4.5"/>
+                        <path d="M12 1.5v3M12 19.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1.5 12h3M19.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>
+                    </svg>
+                </button>
+
+                <label class="ai-switch" title="{{ t('ai_reader_hint') }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 9v6h4l5 4V5L8 9z"/>
+                        <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/>
+                    </svg>
+                    <span class="ai-label">{{ t('ai_reader') }}</span>
+                    <input type="checkbox" id="aiToggle" role="switch">
+                    <span class="track" aria-hidden="true"></span>
+                </label>
+
+                <a class="lang-btn"
+                   href="{{ url_for('set_language', code='ar' if lang == 'en' else 'en', next=request.full_path) }}"
+                   lang="{{ 'ar' if lang == 'en' else 'en' }}">
+                    {{ 'العربية' if lang == 'en' else 'English' }}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tier 2: Main Sticky Clinical Navbar -->
+    <header class="site-header" id="siteHeader">
+        <div class="header-inner">
+            <a href="{{ url_for('index') }}" class="brand-link">
+                {{ hospital_emblem("brand-asclepius") }}
+                <span class="brand-text">
+                    <span class="brand-name">{{ tr(hospital.hospital_name) }}</span>
+                    <span class="brand-sub">{{ t('brand_tagline') }}</span>
+                </span>
+            </a>
+
+            <nav class="site-nav" aria-label="{{ t('nav_primary') }}">
+                <button type="button"
+                        class="menu-toggle"
+                        id="menuToggle"
+                        popovertarget="site-menu"
+                        popovertargetaction="toggle"
+                        aria-controls="site-menu"
+                        aria-label="{{ t('nav_menu') }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M4 7h16M4 12h16M4 17h16"/>
+                    </svg>
+                    <span class="menu-toggle-label">{{ t('nav_menu') }}</span>
+                </button>
+
+                <ul id="site-menu" class="site-menu">
+                    <li>
+                        <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>
+                            {{ t('home') }}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('appointment') }}" {% if request.endpoint == 'appointment' %}aria-current="page"{% endif %}>
+                            {{ t('appt_title') }}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('visit') }}" {% if request.endpoint == 'visit' %}aria-current="page"{% endif %}>
+                            {{ t('visit_title') }}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('employees') }}" {% if request.endpoint in ('employees', 'login') %}aria-current="page"{% endif %}>
+                            {{ t('employees_title') }}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('settings') }}" {% if request.endpoint == 'settings' %}aria-current="page"{% endif %}>
+                            {{ t('settings_title') }}
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            {% if request.endpoint != 'appointment' %}
+            <a href="{{ url_for('appointment') }}" class="btn btn-nav nav-cta">
+                <span>{{ t('hero_cta') }}</span>
+                <span class="btn-well btn-well-sm" aria-hidden="true">
+                    <svg class="dir-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 10h12M11 5l5 5-5 5"/>
+                    </svg>
+                </span>
+            </a>
+            {% endif %}
+        </div>
+        <!-- Scroll-driven reading progress hairline -->
+        <span class="scroll-progress" aria-hidden="true"></span>
+    </header>
+
+    <main id="main-content" class="site-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-stack">
+                {% for category, message in messages %}
+                    <div class="message {{ category }}" role="status">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="{{ url_for('index') }}" class="brand-link footer-wordmark">
+                    {{ hospital_emblem("brand-asclepius brand-asclepius-sm") }}
+                    <span class="brand-text">
+                        <span class="brand-name">{{ tr(hospital.hospital_name) }}</span>
+                        <span class="brand-sub">{{ tr(hospital.address) if hospital.address else t('footer_rights') }}</span>
+                    </span>
+                </a>
+            </div>
+
+            <div class="footer-contact">
+                {% if hospital.phone %}
+                    <a href="tel:{{ hospital.phone|replace(' ', '') }}" class="footer-contact-item">
+                        <span class="footer-label">{{ t('phone_label') }}</span>
+                        <bdi dir="ltr" class="footer-value num bidi-ltr">{{ hospital.phone }}</bdi>
+                    </a>
+                {% endif %}
+                {% if hospital.email %}
+                    <a href="mailto:{{ hospital.email }}" class="footer-contact-item">
+                        <span class="footer-label">{{ t('email_label') }}</span>
+                        <bdi dir="ltr" class="footer-value bidi-ltr">{{ hospital.email }}</bdi>
+                    </a>
+                {% endif %}
+            </div>
+
+            <nav class="footer-nav" aria-label="{{ t('nav_primary') }}">
+                <a href="{{ url_for('appointment') }}">{{ t('appt_title') }}</a>
+                <a href="{{ url_for('visit') }}">{{ t('visit_title') }}</a>
+                <a href="{{ url_for('settings') }}">{{ t('settings_title') }}</a>
+                <a href="{{ url_for('employees') }}">{{ t('employees_title') }}</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

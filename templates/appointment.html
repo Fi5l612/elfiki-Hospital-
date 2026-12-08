@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}{{ t('appt_title') }}{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <header class="page-head">
+        <h1>{{ t('appt_title') }}</h1>
+        <p class="page-lead">{{ t('appt_hours') }}</p>
+    </header>
+
+    <!-- Live 3-step clinical progress indicator -->
+    <ol class="booking-stepper" id="apptStepper" aria-label="{{ t('appt_title') }}">
+        <li class="stepper-item is-active" data-step="1">
+            <span class="stepper-dot num">1</span>
+            <span class="stepper-label">{{ t('step_patient') }}</span>
+        </li>
+        <li class="stepper-item" data-step="2">
+            <span class="stepper-dot num">2</span>
+            <span class="stepper-label">{{ t('step_clinic') }}</span>
+        </li>
+        <li class="stepper-item" data-step="3">
+            <span class="stepper-dot num">3</span>
+            <span class="stepper-label">{{ t('step_schedule') }}</span>
+        </li>
+    </ol>
+
+    <div class="booking-layout">
+        <div class="booking-main surface-panel">
+            <form method="POST" action="{{ url_for('appointment') }}" id="apptForm"
+                  data-initial-doctor="{{ selected_doctor or '' }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <fieldset class="form-group">
+                    <legend>{{ t('step_patient') }}</legend>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="patient_name">{{ t('patient_name') }}</label>
+                            <input type="text" id="patient_name" name="patient_name" autocomplete="name" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="phone">{{ t('phone') }}</label>
+                            <span class="hint" id="phone-hint">{{ t('phone_hint') }}</span>
+                            <input type="tel" id="phone" name="phone" required data-min-digits="10"
+                                   placeholder="{{ t('phone_placeholder') }}"
+                                   autocomplete="tel" aria-describedby="phone-hint" dir="ltr">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>{{ t('step_clinic') }}</legend>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="dept_id">{{ t('specialty') }}</label>
+                            <select id="dept_id" name="dept_id" required>
+                                <option value="">{{ t('choose_specialty') }}</option>
+                                {% for dept in departments %}
+                                    <option value="{{ dept.dept_id }}" {% if selected_dept|string == dept.dept_id|string %}selected{% endif %}>
+                                        {{ tr(dept.name) }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="doctor_id">{{ t('doctor') }}</label>
+                            <select id="doctor_id" name="doctor_id" required>
+                                <option value="">{{ t('choose_doctor') }}</option>
+                                {% for doc in doctors %}
+                                    <option value="{{ doc.emp_id }}" data-dept="{{ doc.dept_id }}"
+                                            {% if selected_doctor|string == doc.emp_id|string %}selected{% endif %}>
+                                        {{ doc.full_name }} · {{ tr(doc.specialty) }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>{{ t('step_schedule') }}</legend>
+                    <div class="schedule-picker">
+                        <div class="calendar-col">
+                            <label>{{ t('date') }}</label>
+                            <div class="calendar" data-calendar-for="date"
+                                 data-max-days="{{ max_days }}" data-closed-days="{{ closed_days }}"></div>
+                            <input type="hidden" id="date" name="date">
+                        </div>
+
+                        <div class="slots-col">
+                            <label>{{ t('time') }}</label>
+                            <div class="slots" id="apptSlots"><p class="hint">{{ t('pick_doctor_date') }}</p></div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <p class="form-error" id="formError" role="alert" hidden></p>
+                <div class="form-submit-bar">
+                    <button type="submit" class="btn btn-teal btn-lg">{{ t('book_appt_btn') }}</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Hospital Appointment Pass Summary -->
+        <aside class="booking-aside" aria-label="{{ t('summary_title') }}">
+            <div class="appointment-pass">
+                <div class="pass-header">
+                    <span class="asclepius-wrap brand-asclepius-xs" aria-hidden="true">
+                        <img src="{{ url_for('static', filename='img/logo-asclepius-dark.svg') }}" alt="" width="18" height="38">
+                    </span>
+                    <div>
+                        <h2>{{ t('summary_title') }}</h2>
+                        <span class="pass-hospital">{{ tr(hospital.hospital_name) }}</span>
+                    </div>
+                </div>
+
+                <div class="pass-body">
+                    <dl class="summary-list">
+                        <div class="summary-row">
+                            <dt>{{ t('summary_patient') }}</dt>
+                            <dd id="sumPatient">{{ t('summary_empty') }}</dd>
+                        </div>
+                        <div class="summary-row">
+                            <dt>{{ t('summary_clinic') }}</dt>
+                            <dd id="sumDept">{{ t('summary_empty') }}</dd>
+                        </div>
+                        <div class="summary-row">
+                            <dt>{{ t('summary_doctor') }}</dt>
+                            <dd id="sumDoctor">{{ t('summary_empty') }}</dd>
+                        </div>
+                        <div class="summary-row">
+                            <dt>{{ t('summary_date') }}</dt>
+                            <dd id="sumDate" class="num">{{ t('summary_empty') }}</dd>
+                        </div>
+                        <div class="summary-row">
+                            <dt>{{ t('summary_time') }}</dt>
+                            <dd id="sumTime" class="num">{{ t('summary_empty') }}</dd>
+                        </div>
+                    </dl>
+                    <p class="summary-note">{{ t('outpatient_hours_detail') }}</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

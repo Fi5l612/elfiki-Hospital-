@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ t('db_down_title') }}{% endblock %}
+
+{% block content %}
+<div class="page-shell page-shell-narrow">
+    <div class="surface-panel">
+        <h1>{{ t('db_down_title') }}</h1>
+        <div class="message error" dir="ltr">{{ error.msg }}</div>
+        <p class="muted">{{ t('db_check') }}</p>
+        <ul class="check-list">
+            <li>{{ t('db_c1') }}</li>
+            <li>{{ t('db_c2') }}</li>
+            <li>{{ t('db_c3') }}</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

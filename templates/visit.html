@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ t('visit_title') }}{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <header class="page-head">
+        <h1>{{ t('visit_title') }}</h1>
+        <p class="page-lead">{{ t('visiting_hours') }}</p>
+    </header>
+
+    <div class="booking-layout">
+        <div class="booking-main surface-panel">
+            <form method="POST" action="{{ url_for('visit') }}" id="visitForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <fieldset class="form-group">
+                    <legend>{{ t('step_visitor') }}</legend>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="visitor_name">{{ t('visitor_name') }}</label>
+                            <input type="text" id="visitor_name" name="visitor_name" autocomplete="name" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="phone">{{ t('phone') }}</label>
+                            <span class="hint" id="visit-phone-hint">{{ t('phone_hint') }}</span>
+                            <input type="tel" id="phone" name="phone" required data-min-digits="10"
+                                   placeholder="{{ t('phone_placeholder') }}"
+                                   autocomplete="tel" aria-describedby="visit-phone-hint" dir="ltr">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>{{ t('step_find_patient') }}</legend>
+                    <div class="visit-lookup-grid">
+                        <div class="calendar-col">
+                            <label>{{ t('visit_date') }}</label>
+                            <div class="calendar" data-calendar-for="date" data-max-days="{{ max_days }}"></div>
+                            <input type="hidden" id="date" name="date">
+                        </div>
+
+                        <div class="lookup-col">
+                            <label for="patient_query">{{ t('patient_query') }}</label>
+                            <span class="hint" id="patient-query-hint">{{ t('patient_query_hint') }}</span>
+                            <div class="search-row">
+                                <input type="text" id="patient_query" autocomplete="off" maxlength="120"
+                                       aria-describedby="patient-query-hint">
+                                <button type="button" class="btn btn-primary" id="findPatient">{{ t('find_btn') }}</button>
+                            </div>
+                            <div class="patient-grid" id="visitPatients"><p class="hint">{{ t('pick_date_first') }}</p></div>
+                            <p class="hint">{{ t('timeline_legend') }}</p>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>{{ t('visit_time') }}</legend>
+                    <div class="slots" id="visitSlots"><p class="hint">{{ t('pick_patient_first') }}</p></div>
+                </fieldset>
+
+                <p class="form-error" id="formError" role="alert" hidden></p>
+                <div class="form-submit-bar">
+                    <button type="submit" class="btn btn-primary btn-lg">{{ t('book_visit_btn') }}</button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="booking-aside">
+            <div class="appointment-pass">
+                <div class="pass-header">
+                    <span class="asclepius-wrap brand-asclepius-xs" aria-hidden="true">
+                        <img src="{{ url_for('static', filename='img/logo-asclepius-dark.svg') }}" alt="" width="18" height="38">
+                    </span>
+                    <div>
+                        <h2>{{ t('visit_pass_title') }}</h2>
+                        <span class="pass-hospital">{{ t('inpatient_hours_days') }}</span>
+                    </div>
+                </div>
+                <div class="pass-body">
+                    <dl class="summary-list">
+                        <div class="summary-row">
+                            <dt>{{ t('visit_morning') }}</dt>
+                            <dd class="num is-updated">{{ t('visit_morning_time') }}</dd>
+                        </div>
+                        <div class="summary-row">
+                            <dt>{{ t('visit_evening') }}</dt>
+                            <dd class="num is-updated">{{ t('visit_evening_time') }}</dd>
+                        </div>
+                    </dl>
+                    <p class="summary-note">{{ t('inpatient_hours_detail') }}</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

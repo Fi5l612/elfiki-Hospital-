@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+{% block title %}{{ t('home') }}{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% macro dept_icon(name) -%}
+    {% if name == 'Cardiology' %}
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 27s-10-6.2-10-13.5A5.8 5.8 0 0 1 16 9.6a5.8 5.8 0 0 1 10 3.9C26 20.8 16 27 16 27Z"/>
+        <path d="M9.5 16h3.5l2-4 2.5 7 1.8-3H22.5"/>
+    </svg>
+    {% elif name == 'Dentistry' %}
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 6.5c-2.9 0-5 2.4-5 5.6 0 3.4 1.3 5.5 2 8.7.6 2.8 1.5 5.7 3.2 5.7 1.4 0 1.9-2.2 2.7-4.4.4-1.2 1.1-1.8 2.1-1.8s1.7.6 2.1 1.8c.8 2.2 1.3 4.4 2.7 4.4 1.7 0 2.6-2.9 3.2-5.7.7-3.2 2-5.3 2-8.7 0-3.2-2.1-5.6-5-5.6-1.8 0-3.3.9-5 .9s-3.2-.9-5-.9Z"/>
+    </svg>
+    {% elif name == 'Orthopedics' %}
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.8 7.5a2.8 2.8 0 1 1 3.7 3.7l6.3 6.3a2.8 2.8 0 1 1-3.7 3.7 2.8 2.8 0 1 1-3.7-3.7l-6.3-6.3a2.8 2.8 0 1 1 3.7-3.7Z"/>
+        <path d="M19.5 8.5l4 4M8.5 19.5l4 4" opacity="0.55"/>
+    </svg>
+    {% elif name == 'Dermatology' %}
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 5.5C12.5 10.2 8.5 14.3 8.5 19a7.5 7.5 0 0 0 15 0c0-4.7-4-8.8-7.5-13.5Z"/>
+        <path d="M12.5 19.5a3.5 3.5 0 0 0 3.5 3.5"/>
+    </svg>
+    {% elif name == 'Psychology' %}
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 7a7 7 0 0 0-7 7c0 2.5 1.1 4.4 2.5 5.7.6.6 1 1.4 1 2.3v2.5h7V22c0-.9.4-1.7 1-2.3 1.4-1.3 2.5-3.2 2.5-5.7a7 7 0 0 0-7-7Z"/>
+        <path d="M12.5 14.5c1-1.3 2.3-1.3 3.5 0s2.5 1.3 3.5 0M13 27h6"/>
+    </svg>
+    {% else %}
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="6" width="20" height="20" rx="5"/>
+        <path d="M16 11v10M11 16h10"/>
+    </svg>
+    {% endif %}
+{%- endmacro %}
+
+{% block content %}
+<!-- Daylight Hospital Hero + Speed-to-Care Quick Appointment Finder -->
+<section class="hero-wrapper">
+    <div class="hero-stage">
+        <img class="hero-media"
+             src="{{ url_for('static', filename='img/hospital-hero.jpg') }}"
+             alt="{{ hospital.hospital_name }}"
+             width="1376"
+             height="768"
+             fetchpriority="high">
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <div class="hero-content">
+            <h1>{{ t('hero_headline') }}</h1>
+            <p class="hero-lead">{{ t('hero_sub') }}</p>
+            <div class="hero-actions">
+                <a href="{{ url_for('appointment') }}" class="btn btn-hero btn-signature">
+                    <span>{{ t('hero_cta') }}</span>
+                    <span class="btn-well" aria-hidden="true">
+                        <svg class="dir-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 10h12M11 5l5 5-5 5"/>
+                        </svg>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Appointment Finder Dock (inspired by HMG / Fakeeh Care speed-to-care UX) -->
+    {% if clinics %}
+    <div class="dock-container">
+        <div class="quick-dock-wrap">
+            <div class="quick-dock-head">
+                <span class="dock-title">{{ t('quick_book_title') }}</span>
+                <span class="dock-hours num">{{ t('outpatient_hours_days') }} · {{ t('outpatient_hours_time') }}</span>
+            </div>
+            <form action="{{ url_for('appointment') }}" method="GET" class="quick-dock" id="quickBookForm" aria-label="{{ t('quick_book_title') }}">
+                <div class="dock-field">
+                    <label for="qb_dept">{{ t('specialty') }}</label>
+                    <select id="qb_dept" name="dept">
+                        <option value="">{{ t('choose_specialty') }}</option>
+                        {% for clinic in clinics %}
+                            <option value="{{ clinic.dept_id }}">{{ tr(clinic.name) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="dock-field">
+                    <label for="qb_doctor">{{ t('doctor') }}</label>
+                    <select id="qb_doctor" name="doctor">
+                        <option value="">{{ t('quick_all_doctors') }}</option>
+                        {% for doc in doctors %}
+                            <option value="{{ doc.emp_id }}" data-dept="{{ doc.dept_id }}">{{ doc.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="dock-submit">
+                    <button type="submit" class="btn btn-primary btn-signature">
+                        <span>{{ t('quick_book_btn') }}</span>
+                        <span class="btn-well" aria-hidden="true">
+                            <svg class="dir-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 10h12M11 5l5 5-5 5"/>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Medical Departments with custom clinical line-art icons -->
+<section class="home-section dept-section">
+    <div class="section-shell">
+        <div class="section-intro" data-reveal>
+            <h2>{{ t('clinics_heading') }}</h2>
+            <p class="section-copy">{{ t('clinics_sub') }}</p>
+        </div>
+
+        {% if clinics %}
+        <div class="dept-grid">
+            {% for clinic in clinics %}
+            <a href="{{ url_for('appointment', dept=clinic.dept_id) }}" class="dept-card" data-reveal style="--reveal-i: {{ loop.index0 }}">
+                <span class="dept-icon">{{ dept_icon(clinic.name) }}</span>
+                <div class="dept-body">
+                    <h3>{{ tr(clinic.name) }}</h3>
+                    <p class="dept-docs">
+                        {% for d in clinic.doctors %}{{ d.full_name }}{% if not loop.last %}, {% endif %}{% endfor %}
+                    </p>
+                </div>
+                <span class="dept-footer">
+                    <span class="dept-count num">{{ t('physicians_count', n=clinic.doctors|length) }}</span>
+                    <span class="dept-link">
+                        <span>{{ t('book_clinic') }}</span>
+                        <svg class="dir-arrow" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 10h12M11 5l5 5-5 5"/>
+                        </svg>
+                    </span>
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="clinic-fallback">
+            <a href="{{ url_for('appointment') }}" class="btn btn-primary">{{ t('appt_title') }}</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Interactive Filterable Specialists Directory (direct 1-click jump to physician schedule) -->
+{% if doctors %}
+<section class="home-section doctors-section">
+    <div class="section-shell">
+        <div class="section-head-row" data-reveal>
+            <div class="section-intro">
+                <h2>{{ t('doctors_heading') }}</h2>
+                <p class="section-copy">{{ t('doctors_sub') }}</p>
+            </div>
+        </div>
+
+        <div class="specialty-tabs" role="tablist" aria-label="{{ t('clinics_heading') }}" id="doctorFilterTabs" data-reveal>
+            <span class="tab-slider" aria-hidden="true"></span>
+            <button type="button" role="tab" class="spec-tab" data-filter="all" aria-selected="true">
+                {{ t('filter_all') }}
+            </button>
+            {% for clinic in clinics %}
+            <button type="button" role="tab" class="spec-tab" data-filter="{{ clinic.dept_id }}" aria-selected="false">
+                {{ tr(clinic.name) }}
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="doctor-grid" id="doctorGrid">
+            {% for doc in doctors %}
+            {% set clean_name = doc.full_name.replace('Dr. ', '') %}
+            {% set parts = clean_name.split(' ') %}
+            {% set initials = (parts[0][0] ~ (parts[-1][0] if parts|length > 1 else ''))|upper %}
+            <article class="doctor-card" data-dept="{{ doc.dept_id }}" data-reveal style="--reveal-i: {{ loop.index0 % 4 }}">
+                <div class="doctor-head">
+                    <span class="doctor-monogram" aria-hidden="true">{{ initials }}</span>
+                    <div class="doctor-id">
+                        <h3>{{ doc.full_name }}</h3>
+                        <p class="doctor-spec">{{ tr(doc.specialty) }} · <span class="doctor-dept-inline">{{ tr(doc.dept_name) }}</span></p>
+                        <p class="doctor-hours num">{{ t('outpatient_hours_days') }}</p>
+                    </div>
+                </div>
+                <a href="{{ url_for('appointment', dept=doc.dept_id, doctor=doc.emp_id) }}" class="doctor-book-link">
+                    <span>{{ t('book_doctor') }}</span>
+                    <svg class="dir-arrow" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 10h12M11 5l5 5-5 5"/>
+                    </svg>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Authentic Outpatient Clinical Journey paired with real consultation room photo -->
+<section class="home-section journey-section">
+    <div class="section-shell split-feature">
+        <div class="split-copy" data-reveal>
+            <h2>{{ t('journey_heading') }}</h2>
+            <p class="section-copy">{{ t('journey_sub') }}</p>
+
+            <ol class="journey-steps">
+                <li>
+                    <span class="step-num num" aria-hidden="true">1</span>
+                    <div>
+                        <h3>{{ t('journey_s1_title') }}</h3>
+                        <p>{{ t('journey_s1_desc') }}</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="step-num num" aria-hidden="true">2</span>
+                    <div>
+                        <h3>{{ t('journey_s2_title') }}</h3>
+                        <p>{{ t('journey_s2_desc') }}</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="step-num num" aria-hidden="true">3</span>
+                    <div>
+                        <h3>{{ t('journey_s3_title') }}</h3>
+                        <p>{{ t('journey_s3_desc') }}</p>
+                    </div>
+                </li>
+            </ol>
+
+            <a href="{{ url_for('appointment') }}" class="btn btn-primary btn-signature">
+                <span>{{ t('hero_cta') }}</span>
+                <span class="btn-well" aria-hidden="true">
+                    <svg class="dir-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 10h12M11 5l5 5-5 5"/>
+                    </svg>
+                </span>
+            </a>
+        </div>
+
+        <div class="split-media" data-reveal>
+            <img src="{{ url_for('static', filename='img/doctor-consult.jpg') }}"
+                 alt="{{ t('appt_title') }}"
+                 width="960"
+                 height="720"
+                 decoding="async"
+                 loading="lazy">
+            <span class="media-caption">{{ t('caption_consult') }}</span>
+        </div>
+    </div>
+</section>
+
+<!-- Inpatient Family Visits paired with real hospital inpatient suite photo -->
+<section class="home-section sanctuary-section">
+    <div class="section-shell split-feature split-reverse">
+        <div class="split-media" data-reveal>
+            <img src="{{ url_for('static', filename='img/hospital-ward.jpg') }}"
+                 alt="{{ t('visit_title') }}"
+                 width="960"
+                 height="720"
+                 decoding="async"
+                 loading="lazy">
+            <span class="media-caption">{{ t('caption_ward') }}</span>
+        </div>
+
+        <div class="split-copy" data-reveal>
+            <h2>{{ t('visit_section_title') }}</h2>
+            <p class="section-copy">{{ t('visit_section_desc') }}</p>
+            <p class="sanctuary-hours num">{{ t('visiting_hours') }}</p>
+            <a href="{{ url_for('visit') }}" class="btn btn-gold btn-signature">
+                <span>{{ t('visit_cta') }}</span>
+                <span class="btn-well" aria-hidden="true">
+                    <svg class="dir-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 10h12M11 5l5 5-5 5"/>
+                    </svg>
+                </span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Clinic & Visiting Hours Ledger + Quiet Utility Strip -->
+<section class="home-section schedule-section">
+    <div class="section-shell">
+        <div class="section-intro" data-reveal>
+            <h2>{{ t('hours_heading') }}</h2>
+        </div>
+
+        <div class="schedule-ledger" data-reveal>
+            <article class="ledger-col">
+                <h3>{{ t('outpatient_hours_title') }}</h3>
+                <p class="ledger-time num">{{ t('outpatient_hours_days') }}</p>
+                <p class="ledger-range num">{{ t('outpatient_hours_time') }}</p>
+                <p class="ledger-detail">{{ t('outpatient_hours_detail') }}</p>
+            </article>
+
+            <article class="ledger-col">
+                <h3>{{ t('inpatient_hours_title') }}</h3>
+                <p class="ledger-time num">{{ t('inpatient_hours_days') }}</p>
+                <p class="ledger-range num">{{ t('inpatient_hours_time') }}</p>
+                <p class="ledger-detail">{{ t('inpatient_hours_detail') }}</p>
+            </article>
+        </div>
+
+        <div class="utility-strip" data-reveal>
+            <a href="{{ url_for('settings') }}" class="utility-link">
+                <div class="utility-text">
+                    <h3>{{ t('settings_title') }}</h3>
+                    <p>{{ t('settings_desc') }}</p>
+                </div>
+                <svg class="dir-arrow" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 10h12M11 5l5 5-5 5"/>
+                </svg>
+            </a>
+
+            <a href="{{ url_for('employees') }}" class="utility-link">
+                <div class="utility-text">
+                    <h3>{{ t('employees_title') }}</h3>
+                    <p>{{ t('employees_desc') }}</p>
+                </div>
+                <svg class="dir-arrow" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 10h12M11 5l5 5-5 5"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

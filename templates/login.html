@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ t('staff_login') }}{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <div class="login-stage">
+        <div class="login-visual" aria-hidden="true">
+            <img src="{{ url_for('static', filename='img/doctor-consult.jpg') }}" alt="" width="1200" height="900">
+        </div>
+
+        <div class="login-card surface-panel">
+            <h1>{{ t('staff_login') }}</h1>
+            <p class="muted">{{ t('login_sub') }}</p>
+
+            <form method="POST" action="{{ url_for('login') }}" class="login-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="field">
+                    <label for="emp_id">{{ t('emp_id') }}</label>
+                    <input type="text" id="emp_id" name="emp_id" inputmode="numeric" pattern="[0-9]+"
+                           autocomplete="username" required dir="ltr">
+                </div>
+
+                <div class="field">
+                    <label for="password">{{ t('password') }}</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required dir="ltr">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">{{ t('login_btn') }}</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

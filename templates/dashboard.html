@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+{% block title %}{{ t('employees_title') }}{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <!-- Staff workspace header (opens directly into live operations) -->
+    <div class="dash-head">
+        <div>
+            <h1>{{ t('welcome_user', name=user.full_name) }}</h1>
+            <p class="muted">
+                {{ t('emp_id') }}: <strong class="num">{{ user.emp_id }}</strong>
+                <span class="tag role-{{ user.role|lower }}">{{ t('role_' ~ user.role) }}</span>
+            </p>
+        </div>
+        <form method="POST" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline">{{ t('logout') }}</button>
+        </form>
+    </div>
+
+    {% if sections|length > 1 %}
+    <nav class="section-nav" aria-label="{{ t('employees_title') }}">
+        {% for section_id, key in sections %}
+            <a href="#{{ section_id }}">{{ t(key) }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% if default_pw %}
+    <div class="message error" role="status">
+        {{ t('pw_default_warning') }} <a href="#password">{{ t('pw_title') }}</a>
+    </div>
+    {% endif %}
+
+    {% if not has_sections %}
+    <div class="surface-panel"><p>{{ t('staff_no_access') }}</p></div>
+    {% endif %}
+
+
+    {# ================= PATIENTS (doctor / CEO) ================= #}
+    {% if can_patients %}
+    <section id="patients" class="panel">
+        <h2>{{ t('my_patients' if user.role == 'DOCTOR' else 'all_patients') }}</h2>
+
+        <h3>{{ t('appointments') }}</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="{{ t('appointments') }}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ t('col_patient') }}</th>
+                        <th>{{ t('col_phone') }}</th>
+                        <th>{{ t('col_date') }}</th>
+                        <th>{{ t('col_time') }}</th>
+                        {% if user.role == 'CEO' %}<th>{{ t('col_doctor') }}</th>{% endif %}
+                        <th>{{ t('col_specialty') }}</th>
+                        <th>{{ t('col_status') }}</th>
+                        {% if user.role == 'DOCTOR' %}<th>{{ t('col_action_doc') }}</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    {% set on_hold = a.status == 'ON_HOLD' %}
+                    <tr class="{{ 'row-past' if a.appt_date < today and not on_hold }}">
+                        <td><strong>{{ a.patient_name }}</strong></td>
+                        <td class="num"><bdi dir="ltr" class="bidi-ltr">{{ a.phone }}</bdi></td>
+                        <td class="num">{{ '-' if on_hold else a.appt_date }}</td>
+                        <td class="num">{{ '-' if on_hold else time_label(hhmm(a.appt_time)) }}</td>
+                        {% if user.role == 'CEO' %}<td>{{ '-' if on_hold else a.doctor }}</td>{% endif %}
+                        <td>{{ tr(a.dept) }}</td>
+                        <td>
+                            {% if on_hold %}
+                                <span class="badge badge-amber" title="{{ t('on_hold_hint') }}">{{ t('on_hold') }}</span>
+                            {% elif a.appt_date >= today %}
+                                <span class="badge badge-green">{{ t('upcoming') }}</span>
+                            {% else %}
+                                <span class="badge">{{ t('past') }}</span>
+                            {% endif %}
+                        </td>
+                        {% if user.role == 'DOCTOR' %}
+                        <td>
+                            {% if a.patient_type in ('STABLE', 'CRITICAL') %}
+                                <span class="badge">{{ t('admitted_tag') }}</span>
+                            {% elif not on_hold and a.doctor_emp_id == user.emp_id %}
+                                <details class="admit-box">
+                                    <summary class="btn btn-outline btn-small">{{ t('admit') }}</summary>
+                                    <form method="POST" action="{{ url_for('admit') }}" class="admit-form">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="appointment_id" value="{{ a.appointment_id }}">
+                                        <label for="kind{{ a.appointment_id }}">{{ t('admit_as') }}</label>
+                                        <select id="kind{{ a.appointment_id }}" name="patient_type" data-room-for="room{{ a.appointment_id }}">
+                                            <option value="STABLE">{{ t('stable') }} ({{ t('room_ward') }})</option>
+                                            <option value="CRITICAL">{{ t('critical') }} ({{ t('room_icu') }})</option>
+                                        </select>
+                                        <label for="room{{ a.appointment_id }}">{{ t('room_label') }}</label>
+                                        <input type="text" id="room{{ a.appointment_id }}" name="room" required
+                                               maxlength="50" placeholder="Ward A-14" dir="ltr">
+                                        <button type="submit" class="btn btn-primary btn-small">{{ t('admit_btn') }}</button>
+                                    </form>
+                                </details>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="empty">{{ t('no_rows') }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h3>{{ t('admitted') }}</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="{{ t('admitted') }}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ t('col_patient') }}</th>
+                        <th>{{ t('col_type') }}</th>
+                        <th>{{ t('col_room') }}</th>
+                        <th>{{ t('col_since') }}</th>
+                        {% if user.role == 'CEO' %}<th>{{ t('col_doctor') }}</th>{% endif %}
+                        {% if user.role == 'DOCTOR' %}<th>{{ t('col_action_doc') }}</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in treatments %}
+                    <tr>
+                        <td><strong>{{ p.full_name }}</strong></td>
+                        <td>
+                            <span class="badge {{ 'badge-red' if p.patient_type == 'CRITICAL' else 'badge-green' }}">
+                                {{ t('critical' if p.patient_type == 'CRITICAL' else 'stable') }}
+                            </span>
+                        </td>
+                        <td class="num">{{ p.room }}</td>
+                        <td class="num">{{ p.start_date }}</td>
+                        {% if user.role == 'CEO' %}<td>{{ p.doctor }}</td>{% endif %}
+                        {% if user.role == 'DOCTOR' %}
+                        <td>
+                            <form method="POST" action="{{ url_for('discharge', patient_id=p.patient_id) }}"
+                                  data-confirm="{{ t('confirm_discharge', name=p.full_name) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-outline btn-small">{{ t('discharge') }}</button>
+                            </form>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty">{{ t('no_rows') }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+
+    {# ================= EMPLOYEES (HR / CEO) ================= #}
+    {% if can_hr %}
+    <section id="staff" class="panel">
+        <h2>{{ t('employees_tab') }}</h2>
+
+        <div class="subbox">
+            <h3>{{ t('hire_title') }}</h3>
+            <form method="POST" action="{{ url_for('hire') }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div>
+                    <label for="h_name">{{ t('col_name') }}</label>
+                    <input type="text" id="h_name" name="name" required>
+                </div>
+                <div>
+                    <label for="h_type">{{ t('hire_type') }}</label>
+                    <select id="h_type" name="hire_type" required>
+                        {% for kind in hire_types %}
+                            <option value="{{ kind }}">{{ t('type_' ~ kind) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="h_title">{{ t('job_title_spec') }}</label>
+                    <input type="text" id="h_title" name="job_title" required>
+                </div>
+                <div>
+                    <label for="h_dept">{{ t('col_dept') }}</label>
+                    <select id="h_dept" name="dept_id" required>
+                        <option value="">{{ t('choose') }}</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.dept_id }}">{{ tr(dept.name) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="h_phone">{{ t('col_phone') }}</label>
+                    <input type="tel" id="h_phone" name="phone" data-min-digits="10" data-optional dir="ltr">
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-primary">{{ t('hire_btn') }}</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-wrap" tabindex="0" role="region" aria-label="{{ t('employees_tab') }}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ t('col_id') }}</th>
+                        <th>{{ t('col_name') }}</th>
+                        <th>{{ t('col_job') }}</th>
+                        <th>{{ t('col_dept') }}</th>
+                        <th>{{ t('col_role') }}</th>
+                        <th>{{ t('col_phone') }}</th>
+                        <th>{{ t('col_action') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in staff %}
+                    <tr>
+                        <td class="num">{{ e.emp_id }}</td>
+                        <td><strong>{{ e.full_name }}</strong></td>
+                        <td>{{ tr(e.job_title) }}</td>
+                        <td>{{ tr(e.department) }}</td>
+                        <td><span class="tag role-{{ e.role|lower }}">{{ t('role_' ~ e.role) }}</span></td>
+                        <td class="num"><bdi dir="ltr" class="bidi-ltr">{{ e.phone or '-' }}</bdi></td>
+                        <td>
+                            {% if e.role == 'CEO' %}
+                                <span class="muted">{{ t('protected') }}</span>
+                            {% elif e.emp_id == user.emp_id %}
+                                <span class="muted">{{ t('you') }}</span>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('kick', emp_id=e.emp_id) }}"
+                                      data-confirm="{{ t('confirm_kick', name=e.full_name) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger">{{ t('kick') }}</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+
+    {# ================= PHARMACY (pharmacist / CEO) ================= #}
+    {% if can_pharmacy %}
+    <section id="pharmacy" class="panel">
+        <h2>{{ t('pharmacy_tab') }}</h2>
+
+        <h3>{{ t('prescriptions') }}</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="{{ t('prescriptions') }}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ t('col_when') }}</th>
+                        <th>{{ t('col_patient') }}</th>
+                        <th>{{ t('col_med') }}</th>
+                        <th>{{ t('col_qty') }}</th>
+                        <th>{{ t('col_pharmacy') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in prescriptions %}
+                    <tr>
+                        <td class="num">{{ p.dispensed_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td><strong>{{ p.patient }}</strong></td>
+                        <td>{{ p.medication }}</td>
+                        <td class="num">{{ p.quantity }}</td>
+                        <td>{{ tr(p.pharmacy) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty">{{ t('no_rows') }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h3>{{ t('stock_title') }}</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="{{ t('stock_title') }}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ t('col_med') }}</th>
+                        {% for w in warehouses %}
+                            <th>
+                                {{ w.location }}
+                                {% if w.warehouse_id == pharmacy_wh %}<br><small>({{ t('pharmacy_stock') }})</small>{% endif %}
+                            </th>
+                        {% endfor %}
+                        <th>{{ t('col_total') }}</th>
+                        <th>{{ t('col_status') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in stock_rows %}
+                    <tr>
+                        <td><strong>{{ s.name }}</strong></td>
+                        {% for qty in s.per_wh %}<td class="num">{{ qty }}</td>{% endfor %}
+                        <td class="num"><strong>{{ s.total }}</strong></td>
+                        <td>
+                            {% set colors = {'st_in': 'badge-green', 'st_low': 'badge-amber', 'st_wh': 'badge-amber', 'st_out': 'badge-red'} %}
+                            <span class="badge {{ colors[s.status] }}">{{ t(s.status) }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+
+    {# ================= ACTIVITY LOG (CEO) ================= #}
+    {% if can_log %}
+    <section id="log" class="panel">
+        <h2>{{ t('log_tab') }}</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="{{ t('log_tab') }}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ t('col_when') }}</th>
+                        <th>{{ t('col_event') }}</th>
+                        <th>{{ t('col_who') }}</th>
+                        <th>{{ t('col_details') }}</th>
+                        <th>{{ t('col_ip') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in log %}
+                    <tr>
+                        <td class="num">{{ row.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td><span class="badge ev-{{ row.event_type|lower }}">{{ t('ev_' ~ row.event_type) }}</span></td>
+                        <td><strong>{{ row.actor_name }}</strong></td>
+                        <td dir="auto">{{ row.details }}</td>
+                        <td class="num"><bdi dir="ltr" class="bidi-ltr">{{ row.ip_address }}</bdi></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty">{{ t('no_rows') }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+
+    {# ================= CHANGE PASSWORD (everyone) ================= #}
+    <section id="password" class="panel">
+        <h2>{{ t('pw_title') }}</h2>
+        <form method="POST" action="{{ url_for('change_password') }}" class="pw-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="username" value="{{ user.emp_id }}" autocomplete="username">
+
+            <div class="field">
+                <label for="current_password">{{ t('pw_current') }}</label>
+                <input type="password" id="current_password" name="current_password"
+                       autocomplete="current-password" required dir="ltr">
+            </div>
+
+            <div class="field">
+                <label for="new_password">{{ t('pw_new') }}</label>
+                <span class="hint" id="pw-hint">{{ t('pw_hint', n=min_pw) }}</span>
+                <input type="password" id="new_password" name="new_password" minlength="{{ min_pw }}"
+                       autocomplete="new-password" aria-describedby="pw-hint" required dir="ltr">
+            </div>
+
+            <div class="field">
+                <label for="confirm_password">{{ t('pw_confirm') }}</label>
+                <input type="password" id="confirm_password" name="confirm_password" minlength="{{ min_pw }}"
+                       autocomplete="new-password" required dir="ltr">
+            </div>
+
+            <button type="submit" class="btn btn-primary">{{ t('pw_btn') }}</button>
+        </form>
+    </section>
+</div>
+{% endblock %}
