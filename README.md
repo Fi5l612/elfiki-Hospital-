@@ -1,4 +1,4 @@
-# Elfiki-hospital (مستشفى الفكي)
+# Elfiki-hospital
 
 Bilingual (English / Arabic) hospital appointment, inpatient visit, and staff portal built with **Flask** and **MySQL**.
 
