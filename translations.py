@@ -310,6 +310,19 @@ TRANSLATIONS = {
         "discharged_ok": "{name} was discharged and can go home.",
         "ev_ADMIT": "Admitted",
         "ev_DISCHARGE": "Discharged",
+
+        # ---- Patient photo galleries ----
+        "gallery_heading": "{specialty} care in pictures",
+        "gallery_alt": "{specialty} photo {n}",
+        "photo_credits": "Photo credits",
+        "credits_title": "Photo credits",
+        "credits_intro": "The photos on the home page are free-licence pictures (public domain, CC0, CC BY or CC BY-SA). Thank you to every photographer.",
+        "col_photo": "Photo",
+        "col_title": "Title",
+        "col_author": "Photographer",
+        "col_license": "Licence",
+        "col_source": "Source",
+        "view_source": "View original",
     },
 
     "ar": {
@@ -617,6 +630,19 @@ TRANSLATIONS = {
         "discharged_ok": "تم إخراج {name} ويمكنه العودة إلى المنزل.",
         "ev_ADMIT": "تنويم",
         "ev_DISCHARGE": "خروج",
+
+        # ---- Patient photo galleries ----
+        "gallery_heading": "{specialty} بالصور",
+        "gallery_alt": "صورة {specialty} رقم {n}",
+        "photo_credits": "حقوق الصور",
+        "credits_title": "حقوق الصور",
+        "credits_intro": "الصور في الصفحة الرئيسية صور حرة الاستخدام (ملكية عامة أو CC0 أو CC BY أو CC BY-SA). شكراً لكل المصورين.",
+        "col_photo": "الصورة",
+        "col_title": "العنوان",
+        "col_author": "المصور",
+        "col_license": "الترخيص",
+        "col_source": "المصدر",
+        "view_source": "عرض الأصل",
     },
 }
 

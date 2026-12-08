@@ -48,9 +48,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='10') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='11') }}">
     <script>window.I18N = {{ js_strings|tojson }};</script>
-    <script src="{{ url_for('static', filename='app.js', v='10') }}" defer></script>
+    <script src="{{ url_for('static', filename='app.js', v='11') }}" defer></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
     <a class="skip-link" href="#main-content">{{ t('skip_to_content') }}</a>
@@ -208,6 +208,7 @@
                 <a href="{{ url_for('visit') }}">{{ t('visit_title') }}</a>
                 <a href="{{ url_for('settings') }}">{{ t('settings_title') }}</a>
                 <a href="{{ url_for('employees') }}">{{ t('employees_title') }}</a>
+                <a href="{{ url_for('credits') }}">{{ t('photo_credits') }}</a>
             </nav>
         </div>
     </footer>

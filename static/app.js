@@ -80,12 +80,8 @@ if (siteHeader) {
 
 // Responsive navigation: inline bar when all links fit, native popover when narrow
 if (siteHeader && siteMenu) {
-    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-        const polyfill = document.createElement("script");
-        polyfill.src = "https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js";
-        polyfill.defer = true;
-        document.head.appendChild(polyfill);
-    }
+    // Old browsers without popover support keep the normal inline menu (no outside script is loaded)
+    const supportsPopover = Object.hasOwn(HTMLElement.prototype, "popover");
 
     const headerInner = siteHeader.querySelector(".header-inner");
     let lastHeaderWidth = 0;
@@ -108,7 +104,7 @@ if (siteHeader && siteMenu) {
         siteMenu.removeAttribute("popover");
 
         const fits = headerInner.scrollWidth <= headerInner.clientWidth + 1;
-        if (!fits) {
+        if (!fits && supportsPopover) {
             siteHeader.classList.remove("is-wide");
             siteMenu.setAttribute("popover", "auto");
             if (wasOpen && typeof siteMenu.showPopover === "function") {
@@ -211,6 +207,7 @@ const doctorGrid = document.getElementById("doctorGrid");
 if (doctorTabs && doctorGrid) {
     const tabs = [...doctorTabs.querySelectorAll('[role="tab"]')];
     const cards = [...doctorGrid.querySelectorAll(".doctor-card")];
+    const galleries = [...document.querySelectorAll(".spec-gallery")];
     const slider = doctorTabs.querySelector(".tab-slider");
 
     function positionSlider(activeTab) {
@@ -228,6 +225,11 @@ if (doctorTabs && doctorGrid) {
             tab.setAttribute("aria-selected", String(tab === activeTab));
         });
         positionSlider(activeTab);
+
+        // Patient photos: only for one specialty, never for "All specialties"
+        galleries.forEach((gallery) => {
+            gallery.hidden = filter === "all" || gallery.dataset.dept !== filter;
+        });
 
         let shownIdx = 0;
         cards.forEach((card) => {

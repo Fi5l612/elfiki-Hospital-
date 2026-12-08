@@ -179,6 +179,30 @@
             </article>
             {% endfor %}
         </div>
+
+        {# Patient photo gallery for each specialty: shown only when that specialty's tab is chosen
+           (hidden for "All specialties"). loading="lazy" = a hidden gallery downloads nothing. #}
+        {% for clinic in clinics %}
+        {% set photos = gallery.get(clinic.name, []) %}
+        {% if photos %}
+        <div class="spec-gallery" data-dept="{{ clinic.dept_id }}" hidden>
+            <div class="spec-gallery-head">
+                <h3>{{ t('gallery_heading', specialty=tr(clinic.name)) }}</h3>
+                <a href="{{ url_for('credits') }}#{{ clinic.name|lower }}" class="spec-gallery-credits">{{ t('photo_credits') }}</a>
+            </div>
+            <ul class="spec-gallery-strip" tabindex="0" aria-label="{{ t('gallery_heading', specialty=tr(clinic.name)) }}">
+                {% for p in photos %}
+                <li class="spec-photo">
+                    <img src="{{ url_for('static', filename='img/gallery/' ~ p.file) }}" width="240" height="180"
+                         loading="lazy" decoding="async"
+                         alt="{{ t('gallery_alt', specialty=tr(clinic.name), n=loop.index) }}" title="{{ p.title }}">
+                    <span class="spec-photo-credit"><bdi>{{ p.creator }}</bdi> · {{ license_label(p) }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% endfor %}
     </div>
 </section>
 {% endif %}

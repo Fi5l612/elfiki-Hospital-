@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ t('credits_title') }}{% endblock %}
+
+{#
+  credits.html — who took each patient photo on the home page, and under which licence.
+  CC BY and CC BY-SA photos must name the photographer and the licence; this page does that for all of them.
+  The list comes from static/img/gallery/credits.json (loaded in app.py as GALLERY).
+#}
+
+{% block content %}
+<div class="page-shell">
+    <header class="page-head">
+        <h1>{{ t('credits_title') }}</h1>
+        <p class="page-lead">{{ t('credits_intro') }}</p>
+    </header>
+
+    {% for dept, photos in gallery.items() %}
+    <section class="surface-panel credits-section" id="{{ dept|lower }}">
+        <h2>{{ tr(dept) }} <span class="muted num">({{ photos|length }})</span></h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ t('col_photo') }}</th>
+                        <th>{{ t('col_title') }}</th>
+                        <th>{{ t('col_author') }}</th>
+                        <th>{{ t('col_license') }}</th>
+                        <th>{{ t('col_source') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in photos %}
+                    <tr>
+                        <td>
+                            <img src="{{ url_for('static', filename='img/gallery/' ~ p.file) }}" width="80" height="60"
+                                 loading="lazy" decoding="async" alt="" class="credits-thumb">
+                        </td>
+                        <td dir="auto">{{ p.title or '-' }}</td>
+                        <td dir="auto">{{ p.creator }}</td>
+                        <td>
+                            {% if p.license_url %}
+                                <a href="{{ p.license_url }}" rel="noopener license" target="_blank">{{ license_label(p) }}</a>
+                            {% else %}
+                                {{ license_label(p) }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if p.landing %}
+                                <a href="{{ p.landing }}" rel="noopener" target="_blank">{{ t('view_source') }}</a>
+                            {% else %}-{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

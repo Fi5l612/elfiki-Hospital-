@@ -3001,3 +3001,77 @@ td form {
         inline-size: 100%;
     }
 }
+
+/* =====================================================
+   SPECIALTY PATIENT GALLERIES (home page, one per specialty tab)
+   A single row that scrolls sideways, so 50 photos don't make the page long.
+   ===================================================== */
+.spec-gallery {
+    margin-top: 2rem;
+}
+.spec-gallery-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+.spec-gallery-head h3 { margin: 0; }
+.spec-gallery-credits {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+.spec-gallery-strip {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0.75rem;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 240px;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: inline mandatory;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+}
+.spec-gallery-strip:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+}
+.spec-photo {
+    scroll-snap-align: start;
+    position: relative;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+}
+.spec-photo img {
+    display: block;
+    width: 240px;
+    height: 180px;
+    object-fit: cover;
+}
+.spec-photo-credit {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.7rem;
+    line-height: 1.3;
+    color: #fff;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Credits page */
+.credits-section { margin-bottom: 1.5rem; }
+.credits-thumb {
+    display: block;
+    width: 80px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+}
