@@ -2,37 +2,14 @@
 {% block title %}{{ t('home') }}{% endblock %}
 {% block body_class %}page-home{% endblock %}
 
-{% macro dept_icon(name) -%}
-    {% if name == 'Cardiology' %}
-    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M16 27s-10-6.2-10-13.5A5.8 5.8 0 0 1 16 9.6a5.8 5.8 0 0 1 10 3.9C26 20.8 16 27 16 27Z"/>
-        <path d="M9.5 16h3.5l2-4 2.5 7 1.8-3H22.5"/>
-    </svg>
-    {% elif name == 'Dentistry' %}
-    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M11 6.5c-2.9 0-5 2.4-5 5.6 0 3.4 1.3 5.5 2 8.7.6 2.8 1.5 5.7 3.2 5.7 1.4 0 1.9-2.2 2.7-4.4.4-1.2 1.1-1.8 2.1-1.8s1.7.6 2.1 1.8c.8 2.2 1.3 4.4 2.7 4.4 1.7 0 2.6-2.9 3.2-5.7.7-3.2 2-5.3 2-8.7 0-3.2-2.1-5.6-5-5.6-1.8 0-3.3.9-5 .9s-3.2-.9-5-.9Z"/>
-    </svg>
-    {% elif name == 'Orthopedics' %}
-    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10.8 7.5a2.8 2.8 0 1 1 3.7 3.7l6.3 6.3a2.8 2.8 0 1 1-3.7 3.7 2.8 2.8 0 1 1-3.7-3.7l-6.3-6.3a2.8 2.8 0 1 1 3.7-3.7Z"/>
-        <path d="M19.5 8.5l4 4M8.5 19.5l4 4" opacity="0.55"/>
-    </svg>
-    {% elif name == 'Dermatology' %}
-    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M16 5.5C12.5 10.2 8.5 14.3 8.5 19a7.5 7.5 0 0 0 15 0c0-4.7-4-8.8-7.5-13.5Z"/>
-        <path d="M12.5 19.5a3.5 3.5 0 0 0 3.5 3.5"/>
-    </svg>
-    {% elif name == 'Psychology' %}
-    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M16 7a7 7 0 0 0-7 7c0 2.5 1.1 4.4 2.5 5.7.6.6 1 1.4 1 2.3v2.5h7V22c0-.9.4-1.7 1-2.3 1.4-1.3 2.5-3.2 2.5-5.7a7 7 0 0 0-7-7Z"/>
-        <path d="M12.5 14.5c1-1.3 2.3-1.3 3.5 0s2.5 1.3 3.5 0M13 27h6"/>
-    </svg>
-    {% else %}
-    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="6" y="6" width="20" height="20" rx="5"/>
-        <path d="M16 11v10M11 16h10"/>
-    </svg>
-    {% endif %}
+{% macro dept_photo(name) -%}
+    {%- if name == 'Cardiology' -%}img/dept-cardiology.jpg
+    {%- elif name == 'Dentistry' -%}img/dept-dentistry.jpg
+    {%- elif name == 'Orthopedics' -%}img/dept-orthopedics.jpg
+    {%- elif name == 'Dermatology' -%}img/dept-dermatology.jpg
+    {%- elif name == 'Psychology' -%}img/dept-psychology.jpg
+    {%- else -%}img/doctor-consult.jpg
+    {%- endif -%}
 {%- endmacro %}
 
 {% block content %}
@@ -108,7 +85,7 @@
     {% endif %}
 </section>
 
-<!-- Medical Departments with custom clinical line-art icons -->
+<!-- Medical Departments with real clinical department photography -->
 <section class="home-section dept-section">
     <div class="section-shell">
         <div class="section-intro" data-reveal>
@@ -120,22 +97,31 @@
         <div class="dept-grid">
             {% for clinic in clinics %}
             <a href="{{ url_for('appointment', dept=clinic.dept_id) }}" class="dept-card" data-reveal style="--reveal-i: {{ loop.index0 }}">
-                <span class="dept-icon">{{ dept_icon(clinic.name) }}</span>
-                <div class="dept-body">
-                    <h3>{{ tr(clinic.name) }}</h3>
-                    <p class="dept-docs">
-                        {% for d in clinic.doctors %}{{ d.full_name }}{% if not loop.last %}, {% endif %}{% endfor %}
-                    </p>
+                <div class="dept-media">
+                    <img src="{{ url_for('static', filename=dept_photo(clinic.name)) }}"
+                         alt="{{ tr(clinic.name) }}"
+                         width="800"
+                         height="500"
+                         loading="lazy"
+                         decoding="async">
                 </div>
-                <span class="dept-footer">
-                    <span class="dept-count num">{{ t('physicians_count', n=clinic.doctors|length) }}</span>
-                    <span class="dept-link">
-                        <span>{{ t('book_clinic') }}</span>
-                        <svg class="dir-arrow" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 10h12M11 5l5 5-5 5"/>
-                        </svg>
+                <div class="dept-content">
+                    <div class="dept-body">
+                        <h3>{{ tr(clinic.name) }}</h3>
+                        <p class="dept-docs">
+                            {% for d in clinic.doctors %}{{ d.full_name }}{% if not loop.last %}, {% endif %}{% endfor %}
+                        </p>
+                    </div>
+                    <span class="dept-footer">
+                        <span class="dept-count num">{{ t('physicians_count', n=clinic.doctors|length) }}</span>
+                        <span class="dept-link">
+                            <span>{{ t('book_clinic') }}</span>
+                            <svg class="dir-arrow" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 10h12M11 5l5 5-5 5"/>
+                            </svg>
+                        </span>
                     </span>
-                </span>
+                </div>
             </a>
             {% endfor %}
         </div>

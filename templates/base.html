@@ -43,14 +43,14 @@
         })();
     </script>
 
-    <!-- Two font families total: Plus Jakarta Sans (Latin) + IBM Plex Sans Arabic (Arabic) -->
+    <!-- Matched bilingual foundry pairing: IBM Plex Sans (Latin) + IBM Plex Sans Arabic (Arabic) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='7') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='10') }}">
     <script>window.I18N = {{ js_strings|tojson }};</script>
-    <script src="{{ url_for('static', filename='app.js', v='7') }}" defer></script>
+    <script src="{{ url_for('static', filename='app.js', v='10') }}" defer></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
     <a class="skip-link" href="#main-content">{{ t('skip_to_content') }}</a>
@@ -59,15 +59,7 @@
     <div class="utility-bar topbar">
         <div class="utility-inner">
             <div class="utility-info">
-                {% if hospital.phone %}
-                <a href="tel:{{ hospital.phone|replace(' ', '') }}" class="emergency-link">
-                    <span class="emergency-dot" aria-hidden="true"></span>
-                    <span class="emergency-label">{{ t('emergency_247') }}</span>
-                    <bdi dir="ltr" class="num bidi-ltr">{{ hospital.phone }}</bdi>
-                </a>
-                {% endif %}
                 {% if hospital.address %}
-                <span class="utility-sep" aria-hidden="true"></span>
                 <span class="utility-location">{{ tr(hospital.address) }}</span>
                 {% endif %}
             </div>
@@ -168,8 +160,6 @@
             </a>
             {% endif %}
         </div>
-        <!-- Scroll-driven reading progress hairline -->
-        <span class="scroll-progress" aria-hidden="true"></span>
     </header>
 
     <main id="main-content" class="site-main">

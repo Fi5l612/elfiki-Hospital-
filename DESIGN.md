@@ -1,47 +1,44 @@
 ---
-name: Elfiki-hospital / مستشفى الفكي — Royal Clinical Emerald & Gold
-version: "3.0.0"
+name: Elfiki-hospital / مستشفى الفكي — Architectural Clinical Edition
+version: "4.0.0"
 colors:
-  # Light theme — Royal Medical Emerald, Warm Champagne Gold & Alabaster Pearl
-  surface: "#faf9f6"
+  # Light theme — Warm Architectural Stone, Crisp White & Deep Clinical Emerald
+  surface: "#f6f5f1"
   surface-elevated: "#ffffff"
-  surface-subtle: "#f0f4f2"
-  surface-tint: "#e2f1ec"
-  ink: "#11211d"
-  ink-muted: "#526660"
-  border: "#dde5e1"
-  border-strong: "#bac9c3"
-  primary: "#0a4d3c"
-  primary-hover: "#073a2d"
+  surface-subtle: "#efede7"
+  surface-tint: "#e8f1ee"
+  ink: "#161c1a"
+  ink-muted: "#56635e"
+  border: "rgba(22, 28, 26, 0.11)"
+  primary: "#0b5240"
+  primary-hover: "#083f31"
   on-primary: "#ffffff"
-  gold: "#a67a2c"
-  emergency: "#c9313b"
+  gold: "#946c27"
+  emergency: "#c6343d"
 
-  # Dark theme — Velvet Pine Obsidian, Luminous Jade & Soft Champagne Gold
-  dark-surface: "#071210"
-  dark-surface-elevated: "#0e1e1a"
-  dark-surface-subtle: "#152a25"
-  dark-surface-tint: "#10342a"
-  dark-ink: "#edf5f2"
-  dark-ink-muted: "#93aca4"
-  dark-border: "#1e352f"
-  dark-primary: "#34d399"
-  dark-primary-hover: "#5ee6b4"
-  dark-on-primary: "#042119"
-  dark-gold: "#e2ba6a"
+  # Dark theme — Calm Architectural Graphite (low-saturation neutrals, zero neon tint)
+  dark-surface: "#111312"
+  dark-surface-elevated: "#171a19"
+  dark-surface-subtle: "#1f2321"
+  dark-surface-tint: "#1b2824"
+  dark-ink: "#eff2f0"
+  dark-ink-muted: "#9ca6a1"
+  dark-border: "rgba(239, 242, 240, 0.10)"
+  dark-primary: "#39b88c"
+  dark-primary-hover: "#52cba0"
+  dark-on-primary: "#0b1914"
+  dark-gold: "#d6b168"
 ---
 
-# DESIGN.md — Elfiki-hospital / مستشفى الفكي (v3)
+# DESIGN.md — Elfiki-hospital / مستشفى الفكي (v4 Unslop Architectural Redesign)
 
-Benchmarked against Saudi Arabia's leading hospital portals (**Dr. Sulaiman Al Habib Medical Group**, **King Faisal Specialist Hospital & Research Centre**, **Fakeeh Care**, and **Johns Hopkins Aramco Healthcare**):
+Crafted with anti-AI-slop design discipline (inspired by `heydamir/unslop` and top international & Saudi clinical portals):
 
-1. **Authentic Medical Crest**: Original Wikimedia Commons **Rod of Asclepius** (`logo-asclepius.svg` / `logo-asclepius-dark.svg`) recolored in Royal Medical Emerald & Champagne Gold (light) and Luminous Jade & Soft Gold (dark), paired with dynamic transparent browser tab favicons (`favicon.svg` / `favicon-dark.svg`) and bilingual wordmark (`Elfiki-hospital` / `مستشفى الفكي`).
-2. **Optimized Hospital Photography**: Sunlit modern Saudi hospital exterior, physician consultation clinic, and inpatient recovery suite (`static/img/`, optimized JPEGs with `decoding="async"`).
-3. **Speed-to-Care Architecture**:
-   - Persistent utility bar with `24/7 Emergency`, location, theme toggle, AI voice reader, and language toggle.
-   - Frosted sticky navbar with crest, single-line links, and signature sculpted pill CTA buttons with circular arrow wells.
-   - Daylight hero with integrated **Quick Appointment Finder** dock (Specialty → Physician → Open Slots).
-   - Balanced 2+3 **Medical Departments** grid and 2-column filterable **Our Medical Specialists** directory pulling live physicians from MySQL.
-   - 3-step live progress indicator + **Appointment Pass** live receipt on `/appointment`, and **Visiting Schedule Pass** on `/visit`.
-   - Full Arabic RTL & BiDi support (`<bdi dir="ltr">` for phone numbers, emails, and IPs).
-4. **Smooth, GPU-Friendly Motion**: Cross-document `@view-transition`, one-shot `IntersectionObserver` scroll reveals, staggered specialty filter transitions, and tactile slot/calendar micro-interactions — respecting `prefers-reduced-motion` and avoiding scroll-linked repaints.
+1. **Quiet Chrome, Real Content**: Zero ambient background color blobs, zero glowing shadows, zero pill-inside-pill buttons, zero gradient hover bars, and zero pulsing status dots. Restraint and `1px` hairlines let clinical photography and typography lead.
+2. **Matched Bilingual Typography**: **IBM Plex Sans** (Latin) + **IBM Plex Sans Arabic** (Arabic) from the same type family so mixed Arabic/English doctor names, numbers, and schedules share identical stroke weight and optical rhythm.
+3. **Subject-Accurate Clinical Photography**: Authentic hospital exterior, panoramic dental X-ray clinic, sunlit psychology consultation, live cardiac echocardiogram Doppler monitor, clinical dermatoscope exam, and MRI orthopedic suite — all color-harmonized and compressed (`26–60 KB` per department photo, `loading="lazy"`, `decoding="async"`).
+4. **Clear, Fast-Scanning Architecture**:
+   - Unobstructed daylight hero followed cleanly by a full-width architectural **Quick Appointment Finder** band (zero hero overlap).
+   - Balanced 2+3 editorial **Medical Departments** photo grid.
+   - Flat, border-separated 2-column **Specialists Directory** replacing repetitive floating card cages.
+   - 60fps scroll performance (`content-visibility: auto`, zero nested `backdrop-filter`, one-shot `IntersectionObserver` reveals).

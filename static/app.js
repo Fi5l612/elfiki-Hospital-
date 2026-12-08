@@ -215,14 +215,9 @@ if (doctorTabs && doctorGrid) {
 
     function positionSlider(activeTab) {
         if (!slider || !activeTab) return;
-        const containerRect = doctorTabs.getBoundingClientRect();
-        const tabRect = activeTab.getBoundingClientRect();
-        const isRtl = document.documentElement.dir === "rtl";
-        const offset = isRtl
-            ? containerRect.right - tabRect.right
-            : tabRect.left - containerRect.left;
-        slider.style.width = `${tabRect.width}px`;
-        slider.style.transform = `translateX(${isRtl ? -offset : offset}px)`;
+        // Pure layout coordinates (offsetLeft/offsetWidth) stay 100% exact in both LTR and RTL even under zoom
+        slider.style.width = `${activeTab.offsetWidth}px`;
+        slider.style.transform = `translate3d(${activeTab.offsetLeft}px, 0, 0)`;
         slider.classList.add("is-ready");
         doctorTabs.classList.add("has-slider");
     }
@@ -267,11 +262,19 @@ if (doctorTabs && doctorGrid) {
 
     const initialTab = tabs.find((t) => t.getAttribute("aria-selected") === "true") || tabs[0];
     if (initialTab) {
-        requestAnimationFrame(() => positionSlider(initialTab));
-        window.addEventListener("resize", () => {
-            const current = tabs.find((t) => t.getAttribute("aria-selected") === "true");
+        const syncSlider = () => {
+            const current = tabs.find((t) => t.getAttribute("aria-selected") === "true") || initialTab;
             positionSlider(current);
-        }, { passive: true });
+        };
+        requestAnimationFrame(syncSlider);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(syncSlider);
+        }
+        if ("ResizeObserver" in window) {
+            new ResizeObserver(syncSlider).observe(doctorTabs);
+        } else {
+            window.addEventListener("resize", syncSlider, { passive: true });
+        }
     }
 }
 

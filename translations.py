@@ -17,10 +17,10 @@ TRANSLATIONS = {
         "phone_label": "Phone",
         "email_label": "Email",
         "emergency_247": "24/7 Emergency",
-        "caption_consult": "Outpatient consultation clinics, Riyadh",
+        "caption_consult": "Outpatient consultation clinics, Shaqra",
         "caption_ward": "Private inpatient recovery suites",
-        "brand_tagline": "Medical Center, Riyadh",
-        "footer_rights": "Elfiki-hospital Medical Center, Riyadh",
+        "brand_tagline": "Medical Center, Shaqra",
+        "footer_rights": "Elfiki-hospital Medical Center, Shaqra",
         "visit_pass_title": "Visiting schedule",
         "visit_morning": "Morning window",
         "visit_evening": "Evening window",
@@ -30,7 +30,7 @@ TRANSLATIONS = {
 
         # ---- Home page ----
         "welcome": "Welcome to",
-        "hero_headline": "Trusted medical care in Riyadh",
+        "hero_headline": "Trusted medical care in Shaqra",
         "hero_sub": "Book an outpatient clinic with a board-certified specialist or coordinate a visit for an admitted patient in under a minute.",
         "hero_cta": "Book an appointment",
         "home_sub": "What would you like to do today?",
@@ -324,10 +324,10 @@ TRANSLATIONS = {
         "phone_label": "الهاتف",
         "email_label": "البريد الإلكتروني",
         "emergency_247": "الطوارئ 24/7",
-        "caption_consult": "العيادات الخارجية التخصصية، الرياض",
+        "caption_consult": "العيادات الخارجية التخصصية، شقراء",
         "caption_ward": "أجنحة التنويم والعناية الفندقية",
-        "brand_tagline": "المركز الطبي، الرياض",
-        "footer_rights": "مستشفى الفكي الطبي، الرياض",
+        "brand_tagline": "المركز الطبي، شقراء",
+        "footer_rights": "مستشفى الفكي الطبي، شقراء",
         "visit_pass_title": "أوقات الزيارة",
         "visit_morning": "الفترة الصباحية",
         "visit_evening": "الفترة المسائية",
@@ -337,7 +337,7 @@ TRANSLATIONS = {
 
         # ---- Home page ----
         "welcome": "مرحباً بكم في",
-        "hero_headline": "رعاية طبية موثوقة في الرياض",
+        "hero_headline": "رعاية طبية موثوقة في شقراء",
         "hero_sub": "احجز موعدك في العيادات التخصصية مع نخبة الأطباء أو نسّق زيارة لمريض منوّم في أقل من دقيقة.",
         "hero_cta": "احجز موعداً الآن",
         "home_sub": "ماذا تريد أن تفعل اليوم؟",
@@ -634,7 +634,8 @@ JS_KEYS = [
 DB_VALUES_AR = {
     # Hospital & Locations
     "Elfiki-hospital": "مستشفى الفكي",
-    "Riyadh, Saudi Arabia": "الرياض، المملكة العربية السعودية",
+    "Shaqra, Saudi Arabia": "شقراء، المملكة العربية السعودية",
+    "Riyadh, Saudi Arabia": "شقراء، المملكة العربية السعودية",
     # Departments
     "Administration": "الإدارة",
     "Emergency": "الطوارئ",
